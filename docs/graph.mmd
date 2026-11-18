@@ -1,0 +1,22 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	input_guard(input_guard)
+	agent(agent)
+	tools(tools<hr/><small><em>__tools = search_parking_info, get_availability, get_prices, get_working_hours, submit_reservation_details</em></small>)
+	output_guard(output_guard)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> input_guard;
+	agent -. &nbsp;__end__&nbsp; .-> output_guard;
+	agent -.-> tools;
+	input_guard -.-> __end__;
+	input_guard -.-> agent;
+	tools --> agent;
+	output_guard --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
