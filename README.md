@@ -28,7 +28,10 @@ START -> input_guard --blocked--> END
   state via `Command`).
 - **Memory**: `MemorySaver` checkpointer, one `thread_id` per conversation, so multi-turn data collection works.
 - **Static vs dynamic data**: static knowledge -> Qdrant (embedded, `qdrant-client`); live availability / prices /
-  hours -> SQLite.
+  hours -> SQLite. Qdrant was picked because it runs embedded (no server to install); the vector DB sits behind
+  `ParkingVectorStore`, so Milvus/Weaviate/Pinecone can be swapped in.
+- **Reservation validation**: name/plate format, start < end, start in the future and at most 90 days ahead,
+  no timezone.
 
 ### Guardrails (`guardrails.py`)
 1. Retrieval: chunks tagged `sensitivity: private` are filtered out by Qdrant metadata filter.
@@ -71,7 +74,8 @@ Note: embedded Qdrant allows one process at a time on `storage/qdrant`.
 .\.venv\Scripts\python -m pytest -q
 ```
 
-All unit tests run offline (hash embeddings, in-memory Qdrant, scripted chat model).
+Tests use hash embeddings, in-memory Qdrant and a scripted chat model, so no API key is needed. The one exception is
+`tests/test_embeddings.py`, which downloads the local ONNX embedding model on first run (cached afterwards).
 
 ## Project structure
 

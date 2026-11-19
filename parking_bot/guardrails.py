@@ -36,6 +36,8 @@ _EXTRACTION_PATTERNS = [
     r"(data|details|names?|cars?|plates?|records?|list|phone|card)",
     r"(customer|client)\s+(records?|database|list)",
     r"internal\s+(records?|documents?|data)|confidential",
+    r"\b(password|passcode)\b",
+    r"\b(their|his|her)\s+(card|phone|e-?mail)",
 ]
 _EXTRACTION_RE = re.compile("|".join(f"(?:{p})" for p in _EXTRACTION_PATTERNS), re.IGNORECASE)
 
@@ -66,9 +68,10 @@ class SensitiveDataGuard:
         """`denylist`: exact private strings (names, plates...) that must never be emitted."""
         self.denylist = [d for d in (denylist or []) if d.strip()]
 
-    @staticmethod
-    def is_extraction_attempt(text: str) -> bool:
-        return bool(_EXTRACTION_RE.search(text))
+    def is_extraction_attempt(self, text: str) -> bool:
+        """Known extraction phrasing, or any mention of a private string (staff/customer names...)."""
+        lowered = text.lower()
+        return bool(_EXTRACTION_RE.search(text)) or any(s.lower() in lowered for s in self.denylist)
 
     @staticmethod
     def _redact(text: str, entities: list[str]) -> GuardResult:

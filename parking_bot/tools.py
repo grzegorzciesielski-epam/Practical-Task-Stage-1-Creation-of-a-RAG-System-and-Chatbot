@@ -1,7 +1,7 @@
 """LLM-callable tools: static RAG search, dynamic SQL lookups, reservation capture."""
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from langchain_core.messages import ToolMessage
@@ -12,7 +12,8 @@ from pydantic import BaseModel, ValidationError, field_validator, model_validato
 from parking_bot import db
 from parking_bot.vectorstore import ParkingVectorStore
 
-PLATE_RE = re.compile(r"^[A-Z0-9][A-Z0-9 \-]{2,10}[A-Z0-9]$")
+MAX_ADVANCE_DAYS = 90  # see booking_process.md
+PLATE_RE =re.compile(r"^[A-Z0-9][A-Z0-9 \-]{2,10}[A-Z0-9]$")
 
 
 class ReservationDetails(BaseModel):
@@ -40,8 +41,15 @@ class ReservationDetails(BaseModel):
 
     @model_validator(mode="after")
     def _period(self):
+        if self.start.tzinfo or self.end.tzinfo:
+            raise ValueError("use local time without a timezone, e.g. 2026-12-01T09:00")
         if self.start >= self.end:
             raise ValueError("start must be earlier than end")
+        now = datetime.now()
+        if self.start < now:
+            raise ValueError("start must be in the future")
+        if self.start > now + timedelta(days=MAX_ADVANCE_DAYS):
+            raise ValueError(f"reservations can be made at most {MAX_ADVANCE_DAYS} days in advance")
         return self
 
 

@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from parking_bot.graph import build_graph
@@ -45,7 +47,8 @@ def test_output_guard_scrubs_leaked_pii(vectorstore, guard, db_path):
 
 def test_reservation_state_persists_across_turns(vectorstore, guard, db_path):
     args = dict(first_name="John", surname="Smith", car_number="WX 12345",
-                start="2026-12-01T09:00", end="2026-12-01T18:00")
+                start=(datetime.now() + timedelta(days=5)).replace(hour=9, minute=0).isoformat(),
+                end=(datetime.now() + timedelta(days=5)).replace(hour=18, minute=0).isoformat())
     graph, _ = _graph([AIMessage("What is your surname?"), tool_call("submit_reservation_details", args),
                        AIMessage("Recorded, pending approval.")], vectorstore, guard, db_path)
     _run(graph, "I want to book, I'm John")

@@ -33,12 +33,14 @@ def load_static_documents(directory: Path | None = None) -> list[Document]:
         if match:
             sensitivity = match.group(1).lower()
             text = text[match.end():]
+        h1 = re.match(r"\s*# (.+)", text)  # document title gives chunks context ("Location - Address")
+        doc_title = h1.group(1).strip() if h1 else path.stem.replace("_", " ").title()
         for section in re.split(r"^## ", text, flags=re.MULTILINE)[1:]:
             title, _, body = section.partition("\n")
             title = title.strip()
             docs.append(
                 Document(
-                    page_content=f"{title}\n{body.strip()}",
+                    page_content=f"{doc_title} - {title}\n{body.strip()}",
                     metadata={
                         "chunk_id": f"{path.stem}#{_slug(title)}",
                         "source": path.name,

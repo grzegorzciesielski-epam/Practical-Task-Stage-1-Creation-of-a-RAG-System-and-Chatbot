@@ -5,8 +5,13 @@ def test_loader_chunks_by_section_with_sensitivity(docs):
     assert private and all(d.metadata["source"] == "internal_private.md" for d in private)
 
 
+def test_chunks_carry_document_title(docs):
+    address = next(d for d in docs if d.metadata["chunk_id"] == "location#address")
+    assert address.page_content.startswith("Location - Address")
+
+
 def test_search_returns_relevant_chunk(vectorstore):
-    hits = vectorstore.search("what is the address of the parking", k=3)
+    hits = vectorstore.search("street address of SafePark", k=3)
     assert "location#address" in [h.metadata["chunk_id"] for h in hits]
 
 
