@@ -1,7 +1,7 @@
 # SafePark Parking Reservation Chatbot
 
 A LangGraph + RAG chatbot that answers questions about a parking facility and collects reservation details.
-Built iteratively in 4 stages (see `PROJECT_DESCRIPTION.md`). **Current status: Stage 1 complete.**
+Built iteratively in 4 stages. **Current status: Stage 1 complete.**
 
 | Stage | Scope | Status |
 |---|---|---|
